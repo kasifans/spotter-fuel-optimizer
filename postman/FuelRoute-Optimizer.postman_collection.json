@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "FuelRoute Optimizer API",
+    "description": "Postman requests for checking the API health and testing feasible and infeasible fuel-route optimization scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/health/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health endpoint returns HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('API reports success', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql('success');",
+              "    pm.expect(body.service).to.eql('Spotter Fuel Route Optimizer');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optimize Route - Feasible Short Trip",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Tulsa, OK\",\n  \"destination_location\": \"Oklahoma City, OK\",\n  \"max_range_miles\": 500,\n  \"mpg\": 10,\n  \"corridor_miles\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/optimize-route/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "optimize-route"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Route optimization returns HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Route is feasible', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.optimization.feasible).to.eql(true);",
+              "    pm.expect(body.route.distance_miles).to.be.a('number');",
+              "    pm.expect(body.optimization.stops).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optimize Route - Insufficient Verified Station Coverage",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Chicago, IL\",\n  \"destination_location\": \"Dallas, TX\",\n  \"max_range_miles\": 500,\n  \"mpg\": 10,\n  \"corridor_miles\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/optimize-route/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "optimize-route"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Infeasible optimization returns HTTP 422', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('API explains the station coverage limitation', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql('route_not_fully_optimizable');",
+              "    pm.expect(body.optimization.feasible).to.eql(false);",
+              "    pm.expect(body.optimization.stops).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
