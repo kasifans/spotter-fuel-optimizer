@@ -1,0 +1,18 @@
+
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite3
+.vscode/
+.DS_Store
+
+# Development backups and temporary archives
+*_backup.py
+*.zip
+
+# Generated geocoding test reports
+data/processed/geocoding_reports/

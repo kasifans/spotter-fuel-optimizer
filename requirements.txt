@@ -1,0 +1,14 @@
+
+Django==6.1.4
+djangorestframework
+psycopg[binary]
+pandas
+shapely
+geopy
+requests
+python-dotenv
+drf-spectacular
+django-filter
+pytest
+pytest-django
+pyproj
